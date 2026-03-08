@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Генератор 8 марта ✿ с Роналдо и Троллфейсом</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Roboto', sans-serif;
+            background: linear-gradient(145deg, #fbe9f0 0%, #ffd9e8 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* контейнер для падающих картинок */
+        #falling-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 10;
+            overflow: hidden;
+        }
+
+        .falling-item {
+            position: absolute;
+            width: 60px;
+            height: 60px;
+            pointer-events: none;
+            animation: fall linear forwards;
+            z-index: 10;
+            filter: drop-shadow(0 6px 8px rgba(0,0,0,0.2));
+        }
+
+        .falling-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            user-select: none;
+            -webkit-user-drag: none;
+        }
+
+        @keyframes fall {
+            0% {
+                transform: translateY(-20vh) rotate(0deg);
+                opacity: 1;
+            }
+            80% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(120vh) rotate(360deg);
+                opacity: 0.2;
+            }
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(10px);
+            border-radius: 56px;
+            padding: 40px 35px;
+            max-width: 650px;
+            width: 90%;
+            box-shadow: 0 30px 50px rgba(233, 120, 160, 0.3),
+                        0 10px 25px rgba(0, 0, 0, 0.1);
+            border: 2px solid rgba(255, 220, 240, 0.7);
+            transition: 0.3s;
+            position: relative;
+            z-index: 20;
+        }
+
+        h1 {
+            font-size: 3rem;
+            font-weight: 800;
+            text-align: center;
+            color: #ac4f7c;
+            text-shadow: 3px 3px 0 #ffc1d6;
+            margin-bottom: 10px;
+            letter-spacing: 2px;
+            word-break: break-word;
+        }
+
+        .subhead {
+            text-align: center;
+            font-size: 1.2rem;
+            color: #9e5f7b;
+            margin-bottom: 35px;
+            font-style: italic;
+            background: rgba(255, 200, 225, 0.5);
+            display: inline-block;
+            padding: 8px 25px;
+            border-radius: 60px;
+            margin-left: auto;
+            margin-right: auto;
+            width: fit-content;
+            backdrop-filter: blur(4px);
+        }
+
+        .input-group {
+            margin-bottom: 28px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            color: #872e5a;
+            margin-bottom: 8px;
+            font-size: 1.1rem;
+            padding-left: 10px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 18px 22px;
+            font-size: 1.1rem;
+            border: 3px solid #f5b0cb;
+            border-radius: 50px;
+            outline: none;
+            background: #fff0f7;
+            color: #2d0f1f;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+
+        input:focus, select:focus {
+            border-color: #d4598c;
+            background: #ffeef4;
+            box-shadow: 0 0 0 5px rgba(236, 110, 160, 0.2);
+        }
+
+        select {
+            appearance: none;
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="%23ac4f7c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>');
+            background-repeat: no-repeat;
+            background-position: right 20px center;
+            background-size: 20px;
+        }
+
+        .generate-btn {
+            background: #e86f9f;
+            border: none;
+            color: white;
+            font-size: 1.8rem;
+            font-weight: bold;
+            padding: 20px 30px;
+            border-radius: 60px;
+            width: 100%;
+            cursor: pointer;
+            box-shadow: 0 15px 0 #a13d63, 0 8px 20px #fbb0cf;
+            transition: 0.08s linear;
+            margin-top: 20px;
+            margin-bottom: 30px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            border: 3px solid #ffffffc9;
+        }
+
+        .generate-btn:active {
+            transform: translateY(10px);
+            box-shadow: 0 5px 0 #a13d63, 0 8px 20px #fbb0cf;
+        }
+
+        .greeting-output {
+            background: #fffafd;
+            border-radius: 40px;
+            padding: 25px;
+            border: 3px dashed #e077a5;
+            font-size: 1.6rem;
+            text-align: center;
+            color: #411e30;
+            font-weight: 500;
+            line-height: 1.4;
+            box-shadow: inset 0 2px 10px #ffe2f0;
+            min-height: 150px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            word-break: break-word;
+        }
+
+        .greeting-output span {
+            display: inline-block;
+        }
+
+        footer {
+            margin-top: 20px;
+            text-align: center;
+            color: #b34e7a;
+            font-weight: 500;
+            background: #ffd9e8b0;
+            padding: 10px 20px;
+            border-radius: 40px;
+            width: fit-content;
+            margin-left: auto;
+            margin-right: auto;
+            font-size: 0.9rem;
+        }
+
+        /* декоративные цветочки (фон) */
+        .flower-bg {
+            position: fixed;
+            font-size: 70px;
+            opacity: 0.1;
+            bottom: 0;
+            right: 0;
+            z-index: 0;
+            transform: rotate(15deg);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- падающие сущности будут добавляться сюда -->
+    <div id="falling-container"></div>
+
+    <!-- основной блок -->
+    <div class="card">
+        <h1>🌸 8 Марта 🌸</h1>
+        <div class="subhead">генератор тёплых слов + мемный дождь</div>
+
+        <div class="input-group">
+            <label>💗 Имя (или как обратиться)</label>
+            <input type="text" id="nameInput" placeholder="например, Анечка, мамуль, сестрёнка ..." value="Любимая">
+        </div>
+
+        <div class="input-group">
+            <label>🎀 Кого поздравляем?</label>
+            <select id="recipientSelect">
+                <option value="mother" selected>🌷 Мама</option>
+                <option value="sister">🌸 Сестра</option>
+            </select>
+        </div>
+
+        <button class="generate-btn" id="generateBtn">✨ Сгенерировать ✨</button>
+
+        <div class="greeting-output" id="greetingText">
+            <span>💬 здесь появится поздравление...</span>
+        </div>
+
+        <footer>⚽ мини-Роналдо и 😈 троллфейс летят с поздравлением!</footer>
+    </div>
+
+    <div class="flower-bg">🌷🌷🌷</div>
+
+    <script>
+        (function() {
+            // ----- SVG данные для миниатюр (PNG-стиль, но на самом деле SVG с прозрачностью — будут выглядеть как PNG) -----
+            // Троллфейс (упрощённый вектор)
+            const trollfaceSvg = `
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+                    <circle cx="50" cy="50" r="45" fill="white" stroke="black" stroke-width="3"/>
+                    <circle cx="30" cy="40" r="8" fill="black"/>
+                    <circle cx="70" cy="40" r="8" fill="black"/>
+                    <path d="M30 65 Q50 85, 70 65" stroke="black" stroke-width="5" fill="none" stroke-linecap="round"/>
+                    <!-- румяна (опционально) -->
+                    <circle cx="25" cy="55" r="6" fill="#FFB6C1" opacity="0.7"/>
+                    <circle cx="75" cy="55" r="6" fill="#FFB6C1" opacity="0.7"/>
+                </svg>
+            `;
+
+            // Роналдо (узнаваемый силуэт: причёска, номер 7, футбольный мяч с буквой R)
+            const ronaldoSvg = `
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+                    <circle cx="50" cy="50" r="45" fill="#F5DEB3" stroke="#8B5A2B" stroke-width="3"/>
+                    <!-- волосы (знаменитый хохолок) -->
+                    <path d="M35 20 Q50 5, 65 20" stroke="#3E2723" stroke-width="10" fill="none" stroke-linecap="round"/>
+                    <circle cx="35" cy="40" r="6" fill="#3E2723"/>
+                    <circle cx="65" cy="40" r="6" fill="#3E2723"/>
+                    <!-- нос -->
+                    <circle cx="50" cy="55" r="5" fill="#E0A080"/>
+                    <!-- улыбка -->
+                    <path d="M38 65 Q50 80, 62 65" stroke="#8B4513" stroke-width="4" fill="none"/>
+                    <!-- футбольная "7" на груди -->
+                    <text x="50" y="70" font-size="30" font-weight="bold" text-anchor="middle" fill="#C62828" font-family="Arial, sans-serif">7</text>
+                    <!-- бакенбарды? лёгкая щетина? -->
+                </svg>
+            `;
+
+            // кодируем их в data URI (имитация PNG)
+            function svgToDataUrl(svgString) {
+                const encoded = encodeURIComponent(svgString)
+                    .replace(/\(/g, '%28')
+                    .replace(/\)/g, '%29')
+                    .replace(/'/g, '%27')
+                    .replace(/"/g, '%22');
+                return `data:image/svg+xml,${encoded}`;
+            }
+
+            const trollDataUrl = svgToDataUrl(trollfaceSvg);
+            const ronaldoDataUrl = svgToDataUrl(ronaldoSvg);
+
+            // ссылки на изображения (готовые)
+            const images = {
+                troll: trollDataUrl,
+                ronaldo: ronaldoDataUrl
+            };
+
+            // ----- Элементы DOM -----
+            const nameInput = document.getElementById('nameInput');
+            const recipientSelect = document.getElementById('recipientSelect');
+            const generateBtn = document.getElementById('generateBtn');
+            const greetingOutput = document.getElementById('greetingText');
+            const container = document.getElementById('falling-container');
+
+            // ----- Функция создания падающего элемента -----
+            function createFallingItem(type) {
+                const item = document.createElement('div');
+                item.className = 'falling-item';
+
+                const img = document.createElement('img');
+                img.src = (type === 'ronaldo') ? images.ronaldo : images.troll;
+                img.alt = type === 'ronaldo' ? 'Роналдо' : 'Троллфейс';
+                img.draggable = false;
+
+                item.appendChild(img);
+
+                // Случайные параметры
+                const startX = Math.random() * 100; // vw
+                const size = 40 + Math.floor(Math.random() * 40); // от 40 до 80px
+                const duration = 5 + Math.random() * 6; // от 5 до 11 секунд
+                const delay = Math.random() * 5; // задержка до 5 сек
+                const rotation = Math.random() * 30; // небольшой начальный поворот
+
+                item.style.left = startX + '%';
+                item.style.width = size + 'px';
+                item.style.height = size + 'px';
+                item.style.animationDuration = duration + 's';
+                item.style.animationDelay = delay + 's';
+                item.style.transform = `rotate(${rotation}deg)`;
+
+                container.appendChild(item);
+
+                // удаляем элемент после окончания анимации (чтобы не забивать DOM)
+                setTimeout(() => {
+                    if (item.parentNode) item.remove();
+                }, (duration + delay) * 1000);
+            }
+
+            // Функция для ливня из троллфейсов и роналдо
+            function startMemeRain(intensity = 15) {
+                // создаём сразу несколько штук
+                for (let i = 0; i < intensity; i++) {
+                    setTimeout(() => {
+                        const type = Math.random() > 0.5 ? 'ronaldo' : 'troll';
+                        createFallingItem(type);
+                    }, i * 80); // небольшая задержка между созданиями, чтобы не все сразу падали
+                }
+                // также продолжаем создавать случайные в течение 2 секунд (эффект дождя)
+                for (let j = 0; j < intensity * 2; j++) {
+                    setTimeout(() => {
+                        const type = Math.random() > 0.5 ? 'ronaldo' : 'troll';
+                        createFallingItem(type);
+                    }, 300 + j * 120);
+                }
+            }
+
+            // ----- Генерация текста поздравления -----
+            function generateGreeting(name, recipient) {
+                const cleanName = name.trim() || 'дорогая'; // если ничего не ввели
+                let baseText = '';
+
+                if (recipient === 'mother') {
+                    baseText = `🌷 Мамочка ${cleanName}! Поздравляю с 8 Марта! Ты самая лучшая на свете. Желаю тебе весеннего тепла, нежности и радости. Пусть каждый день будет наполнен любовью и счастьем! 🌞`;
+                } else {
+                    baseText = `🌸 Сестрёнка ${cleanName}! С 8 марта, моя родная! Пусть сбываются мечты, настроение будет игривым, как весенний ветер, а глаза сияют от счастья. Обнимаю крепко! 💖`;
+                }
+
+                // добавляем немного мемной изюминки (по желанию, но упомянем наши падающие объекты)
+                const funnyAdd = [
+                    ' PS: троллфейс и Роналдо уже летят с поздравлениями! ⚽😈',
+                    ' Пусть в жизни будет больше голов, как у Роналдо, и меньше троллинга!',
+                    ' Этот праздник мы запомним надолго — даже троллфейс одобряет!',
+                    ' С любовью и сиуууу! 🐐',
+                ];
+                const randomIndex = Math.floor(Math.random() * funnyAdd.length);
+                return baseText + ' ' + funnyAdd[randomIndex];
+            }
+
+            // ----- Обработчик кнопки -----
+            function handleGenerate() {
+                const name = nameInput.value;
+                const recipient = recipientSelect.value;
+
+                const greeting = generateGreeting(name, recipient);
+                greetingOutput.innerHTML = `<span>${greeting.replace(/\n/g, '<br>')}</span>`;
+
+                // запускаем дождь из рожиц
+                startMemeRain(18); // количество частиц
+
+                // маленькая дополнительная анимация для кнопки (эффект)
+                generateBtn.style.transform = 'scale(0.98)';
+                setTimeout(() => generateBtn.style.transform = '', 150);
+            }
+
+            generateBtn.addEventListener('click', handleGenerate);
+
+            // (Опционально) запускаем небольшой превью-дождик при загрузке, чтобы сразу создать атмосферу
+            window.addEventListener('load', () => {
+                // пара падающих приветственных
+                for (let i = 0; i < 5; i++) {
+                    setTimeout(() => {
+                        createFallingItem(i % 2 ? 'ronaldo' : 'troll');
+                    }, i * 200);
+                }
+            });
+
+            // также можно по нажатию Enter в поле ввода активировать кнопку
+            nameInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    generateBtn.click();
+                }
+            });
+        })();
+    </script>
+</body>
+</html>
